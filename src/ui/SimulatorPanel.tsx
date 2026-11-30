@@ -8,7 +8,6 @@ import {
   AlertOctagon,
   ChevronDown,
   ChevronUp,
-  Activity,
 } from 'lucide-react';
 import { simulateProgram } from '../compiler/compile';
 import { VariableSymbol } from '../compiler/semantic';
@@ -19,6 +18,8 @@ import type {
   TargetArch,
 } from '../compiler/types';
 import { RiscvDatapathDiagram } from './RiscvDatapathDiagram';
+import { MipsDatapathDiagram } from './MipsDatapathDiagram';
+import { ArmDatapathDiagram } from './ArmDatapathDiagram';
 
 interface SimulatorPanelProps {
   arch: TargetArch;
@@ -293,22 +294,27 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
       </div>
     </div>
 
-      {/* Interactive Processor Datapath Diagram (RISC-V active; MIPS/ARM upcoming) */}
-      {arch === 'riscv' && listado.length > 0 ? (
+      {/* Interactive Processor Datapath Diagram */}
+      {listado.length > 0 && arch === 'riscv' && (
         <RiscvDatapathDiagram
           listado={listado}
           variables={variables}
           numericInputs={numericInputs}
         />
-      ) : (
-        <div className="p-4 rounded-[4px] bg-[#121317] border border-[#272a2e] flex items-center gap-3 text-[13px] font-mono text-[#878c99]">
-          <Activity className="w-4 h-4 text-[var(--accent)] shrink-0" />
-          <span>
-            El diagrama interactivo de flujo de datos está disponible por ahora para{' '}
-            <strong className="text-[#e5e7eb]">RISC-V</strong>. Próximamente se agregarán esquemas equivalentes para{' '}
-            <strong className="text-[#e5e7eb]">MIPS32</strong> y <strong className="text-[#e5e7eb]">ARM32</strong>.
-          </span>
-        </div>
+      )}
+      {listado.length > 0 && arch === 'mips' && (
+        <MipsDatapathDiagram
+          listado={listado}
+          variables={variables}
+          numericInputs={numericInputs}
+        />
+      )}
+      {listado.length > 0 && arch === 'arm' && (
+        <ArmDatapathDiagram
+          listado={listado}
+          variables={variables}
+          numericInputs={numericInputs}
+        />
       )}
     </div>
   );
