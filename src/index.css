@@ -91,3 +91,21 @@
 .cm-activeLine {
   background-color: rgba(39, 42, 46, 0.45) !important;
 }
+
+/* Interactive processor datapath bus flow animation */
+@keyframes datapath-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.datapath-wire-active {
+  stroke-dasharray: 6 6;
+  animation: datapath-flow 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .datapath-wire-active {
+    animation: none;
+  }
+}
