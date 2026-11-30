@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Play,
   RotateCcw,
@@ -8,6 +8,7 @@ import {
   AlertOctagon,
   ChevronDown,
   ChevronUp,
+  Activity,
 } from 'lucide-react';
 import { simulateProgram } from '../compiler/compile';
 import { VariableSymbol } from '../compiler/semantic';
@@ -17,6 +18,7 @@ import type {
   SimulationStepResult,
   TargetArch,
 } from '../compiler/types';
+import { RiscvDatapathDiagram } from './RiscvDatapathDiagram';
 
 interface SimulatorPanelProps {
   arch: TargetArch;
@@ -49,26 +51,25 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
     setInputs(next);
   }, [variables, defaultInputs]);
 
+  const numericInputs = useMemo(() => {
+    const parsedMap: Record<string, number> = {};
+    for (const [k, v] of Object.entries(inputs)) {
+      const parsed = Number(v);
+      parsedMap[k] = Number.isFinite(parsed) ? parsed | 0 : 0;
+    }
+    return parsedMap;
+  }, [inputs]);
+
   useEffect(() => {
     if (listado.length === 0) {
       setSimResult(null);
       return;
     }
-    const numericInputs: Record<string, number> = {};
-    for (const [k, v] of Object.entries(inputs)) {
-      const parsed = Number(v);
-      numericInputs[k] = Number.isFinite(parsed) ? parsed | 0 : 0;
-    }
     const result = simulateProgram(arch, listado, variables, numericInputs);
     setSimResult(result);
-  }, [arch, listado, variables, inputs]);
+  }, [arch, listado, variables, numericInputs]);
 
   const handleRunManual = () => {
-    const numericInputs: Record<string, number> = {};
-    for (const [k, v] of Object.entries(inputs)) {
-      const parsed = Number(v);
-      numericInputs[k] = Number.isFinite(parsed) ? parsed | 0 : 0;
-    }
     setSimResult(simulateProgram(arch, listado, variables, numericInputs));
   };
 
@@ -83,7 +84,8 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
   const varRegSet = new Set(archMeta.varRegs);
 
   return (
-    <div className="bg-[#1c1e21] border border-[#272a2e] rounded-[4px] overflow-hidden">
+    <div className="space-y-6">
+      <div className="bg-[#1c1e21] border border-[#272a2e] rounded-[4px] overflow-hidden">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#272a2e] bg-[#121317]">
         <div className="flex items-center gap-2.5">
@@ -289,6 +291,25 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
           )}
         </div>
       </div>
+    </div>
+
+      {/* Interactive Processor Datapath Diagram (RISC-V active; MIPS/ARM upcoming) */}
+      {arch === 'riscv' && listado.length > 0 ? (
+        <RiscvDatapathDiagram
+          listado={listado}
+          variables={variables}
+          numericInputs={numericInputs}
+        />
+      ) : (
+        <div className="p-4 rounded-[4px] bg-[#121317] border border-[#272a2e] flex items-center gap-3 text-[13px] font-mono text-[#878c99]">
+          <Activity className="w-4 h-4 text-[var(--accent)] shrink-0" />
+          <span>
+            El diagrama interactivo de flujo de datos está disponible por ahora para{' '}
+            <strong className="text-[#e5e7eb]">RISC-V</strong>. Próximamente se agregarán esquemas equivalentes para{' '}
+            <strong className="text-[#e5e7eb]">MIPS32</strong> y <strong className="text-[#e5e7eb]">ARM32</strong>.
+          </span>
+        </div>
+      )}
     </div>
   );
 };
