@@ -24,6 +24,7 @@ import { VhdlPanel } from './ui/VhdlPanel';
 import { SimulatorPanel } from './ui/SimulatorPanel';
 import { DocsView } from './ui/DocsView';
 import { AnimatedBackground } from './ui/AnimatedBackground';
+import { HelpWidget } from './ui/HelpWidget';
 
 type NavigationPage = 'compiler' | 'simulator' | 'docs';
 type OutputTab = 'listing' | 'fields' | 'vhdl' | 'isa';
@@ -524,6 +525,8 @@ export const App: React.FC = () => {
           </div>
         )}
       </main>
+
+      <HelpWidget archMeta={archMeta} onOpenDocs={() => setCurrentPage('docs')} />
     </div>
   );
 };
