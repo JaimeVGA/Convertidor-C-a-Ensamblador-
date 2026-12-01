@@ -25,6 +25,10 @@ import { SimulatorPanel } from './ui/SimulatorPanel';
 import { DocsView } from './ui/DocsView';
 import { AnimatedBackground } from './ui/AnimatedBackground';
 import { HelpWidget } from './ui/HelpWidget';
+import {
+  TUTORIAL_STORAGE_KEY,
+  WelcomeTutorialModal,
+} from './ui/WelcomeTutorialModal';
 
 type NavigationPage = 'compiler' | 'simulator' | 'docs';
 type OutputTab = 'listing' | 'fields' | 'vhdl' | 'isa';
@@ -45,6 +49,13 @@ export const App: React.FC = () => {
   const [romDepth, setRomDepth] = useState<RomDepth>(32);
   const [activeTab, setActiveTab] = useState<OutputTab>('listing');
   const [hoveredCLine, setHoveredCLine] = useState<number | undefined>(undefined);
+  const [isTutorialOpen, setIsTutorialOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(TUTORIAL_STORAGE_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   // Sync dynamic theme attribute across the document
   useEffect(() => {
@@ -280,6 +291,114 @@ export const App: React.FC = () => {
               </p>
             </div>
 
+            {/* Top Controls Bar: Architecture, MIPS Arithmetic Selector, ROM Depth, Test Examples */}
+            <div className="p-3 sm:p-4 rounded-[4px] bg-[#121317] border border-[#272a2e] space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2 text-[11px] sm:text-[12px] font-mono text-[#878c99] uppercase tracking-wider">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  <span>Configuración de Arquitectura & Código de Prueba</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#878c99]">
+                  Tema activo:{' '}
+                  <strong className="text-[var(--accent)]">
+                    {arch === 'riscv' ? 'Verde (RISC-V)' : arch === 'mips' ? 'Azul (MIPS32)' : 'Morado (ARM32)'}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+                {/* Left: Architecture, Conditional MIPS Mode & ROM Depth */}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                  <div className="flex flex-wrap items-center rounded-[4px] bg-[#1c1e21] p-1 border border-[#272a2e] text-[12px] font-mono w-full sm:w-auto">
+                    {ARCH_OPTIONS.map((opt) => {
+                      const active = arch === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          onClick={() => setArch(opt.id)}
+                          className={`flex-1 sm:flex-initial justify-center px-2.5 py-1.5 sm:py-1 rounded-[4px] transition-colors flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#121317] text-[var(--accent)] border border-[#3b3e45] font-medium'
+                              : 'text-[#878c99] hover:text-[#e5e7eb]'
+                          }`}
+                        >
+                          {active ? (
+                            <CheckCircle2 className="w-3 h-3 text-[var(--accent)] shrink-0" />
+                          ) : (
+                            <span
+                              className="w-2 h-2 rounded-full opacity-75 shrink-0"
+                              style={{ backgroundColor: opt.colorDot }}
+                            />
+                          )}
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Conditional MIPS Arithmetic Instruction Selector */}
+                  {arch === 'mips' && (
+                    <div className="flex flex-wrap items-center gap-2 bg-[#1c1e21] border border-[var(--accent-border)] rounded-[4px] px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-[12px] font-mono w-full sm:w-auto">
+                      <span className="text-[#878c99]">Aritmética MIPS:</span>
+                      <div className="flex items-center gap-1 flex-1 sm:flex-initial">
+                        <button
+                          onClick={() => setMipsArithmeticMode('signed')}
+                          className={`flex-1 sm:flex-initial px-2 py-0.5 rounded-[4px] transition-colors ${
+                            mipsArithmeticMode === 'signed'
+                              ? 'bg-[var(--accent)] text-[#121317] font-semibold'
+                              : 'text-[#d7d9dd] hover:bg-[#272a2e]'
+                          }`}
+                        >
+                          ADD / SUB / ADDI
+                        </button>
+                        <button
+                          onClick={() => setMipsArithmeticMode('unsigned')}
+                          className={`flex-1 sm:flex-initial px-2 py-0.5 rounded-[4px] transition-colors ${
+                            mipsArithmeticMode === 'unsigned'
+                              ? 'bg-[var(--accent)] text-[#121317] font-semibold'
+                              : 'text-[#d7d9dd] hover:bg-[#272a2e]'
+                          }`}
+                        >
+                          ADDU / SUBU / ADDIU
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between sm:justify-start gap-2 bg-[#1c1e21] border border-[#272a2e] rounded-[4px] px-3 py-1.5 text-[12px] font-mono w-full sm:w-auto">
+                    <span className="text-[#878c99] shrink-0">ROM VHDL:</span>
+                    <select
+                      value={romDepth}
+                      onChange={(e) => setRomDepth(Number(e.target.value) as RomDepth)}
+                      className="bg-transparent text-[var(--accent)] font-semibold focus:outline-none cursor-pointer min-w-0 truncate"
+                    >
+                      <option value={32} className="bg-[#121317]">32 palabras (addr 6..2)</option>
+                      <option value={64} className="bg-[#121317]">64 palabras (addr 7..2)</option>
+                      <option value={128} className="bg-[#121317]">128 palabras (addr 8..2)</option>
+                      <option value={256} className="bg-[#121317]">256 palabras (addr 9..2)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Right: Test code selector */}
+                <div className="flex items-center gap-2 bg-[#1c1e21] border border-[#272a2e] rounded-[4px] px-3 py-1.5 text-[13px] sm:text-[14px] w-full lg:w-auto min-w-0">
+                  <BookOpen className="w-3.5 h-3.5 text-[#878c99] shrink-0" />
+                  <span className="text-[#878c99] text-[12px] font-mono shrink-0">Ejemplo:</span>
+                  <select
+                    value={selectedExampleId}
+                    onChange={(e) => handleSelectExample(e.target.value)}
+                    className="bg-transparent text-[#e5e7eb] font-medium focus:outline-none cursor-pointer text-[13px] sm:text-[14px] flex-1 min-w-0 truncate"
+                  >
+                    {EXAMPLES.map((ex) => (
+                      <option key={ex.id} value={ex.id} className="bg-[#121317] text-[#e5e7eb]">
+                        {ex.titulo}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
             {/* Workspace Panels (Editor Left, Listing Right) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
               {/* Left Column: C Editor */}
@@ -415,118 +534,25 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Bottom Controls Bar: Architecture, MIPS Arithmetic Selector, ROM Depth, Test Examples */}
-            <div className="p-3 sm:p-4 rounded-[4px] bg-[#121317] border border-[#272a2e] space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2 text-[11px] sm:text-[12px] font-mono text-[#878c99] uppercase tracking-wider">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                  <span>Configuración de Arquitectura & Código de Prueba</span>
-                </div>
-                <span className="text-[11px] font-mono text-[#878c99]">
-                  Tema activo:{' '}
-                  <strong className="text-[var(--accent)]">
-                    {arch === 'riscv' ? 'Verde (RISC-V)' : arch === 'mips' ? 'Azul (MIPS32)' : 'Morado (ARM32)'}
-                  </strong>
-                </span>
-              </div>
-
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
-                {/* Left: Architecture, Conditional MIPS Mode & ROM Depth */}
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                  <div className="flex flex-wrap items-center rounded-[4px] bg-[#1c1e21] p-1 border border-[#272a2e] text-[12px] font-mono w-full sm:w-auto">
-                    {ARCH_OPTIONS.map((opt) => {
-                      const active = arch === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          onClick={() => setArch(opt.id)}
-                          className={`flex-1 sm:flex-initial justify-center px-2.5 py-1.5 sm:py-1 rounded-[4px] transition-colors flex items-center gap-1.5 ${
-                            active
-                              ? 'bg-[#121317] text-[var(--accent)] border border-[#3b3e45] font-medium'
-                              : 'text-[#878c99] hover:text-[#e5e7eb]'
-                          }`}
-                        >
-                          {active ? (
-                            <CheckCircle2 className="w-3 h-3 text-[var(--accent)] shrink-0" />
-                          ) : (
-                            <span
-                              className="w-2 h-2 rounded-full opacity-75 shrink-0"
-                              style={{ backgroundColor: opt.colorDot }}
-                            />
-                          )}
-                          <span>{opt.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Conditional MIPS Arithmetic Instruction Selector */}
-                  {arch === 'mips' && (
-                    <div className="flex flex-wrap items-center gap-2 bg-[#1c1e21] border border-[var(--accent-border)] rounded-[4px] px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-[12px] font-mono w-full sm:w-auto">
-                      <span className="text-[#878c99]">Aritmética MIPS:</span>
-                      <div className="flex items-center gap-1 flex-1 sm:flex-initial">
-                        <button
-                          onClick={() => setMipsArithmeticMode('signed')}
-                          className={`flex-1 sm:flex-initial px-2 py-0.5 rounded-[4px] transition-colors ${
-                            mipsArithmeticMode === 'signed'
-                              ? 'bg-[var(--accent)] text-[#121317] font-semibold'
-                              : 'text-[#d7d9dd] hover:bg-[#272a2e]'
-                          }`}
-                        >
-                          ADD / SUB / ADDI
-                        </button>
-                        <button
-                          onClick={() => setMipsArithmeticMode('unsigned')}
-                          className={`flex-1 sm:flex-initial px-2 py-0.5 rounded-[4px] transition-colors ${
-                            mipsArithmeticMode === 'unsigned'
-                              ? 'bg-[var(--accent)] text-[#121317] font-semibold'
-                              : 'text-[#d7d9dd] hover:bg-[#272a2e]'
-                          }`}
-                        >
-                          ADDU / SUBU / ADDIU
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between sm:justify-start gap-2 bg-[#1c1e21] border border-[#272a2e] rounded-[4px] px-3 py-1.5 text-[12px] font-mono w-full sm:w-auto">
-                    <span className="text-[#878c99] shrink-0">ROM VHDL:</span>
-                    <select
-                      value={romDepth}
-                      onChange={(e) => setRomDepth(Number(e.target.value) as RomDepth)}
-                      className="bg-transparent text-[var(--accent)] font-semibold focus:outline-none cursor-pointer min-w-0 truncate"
-                    >
-                      <option value={32} className="bg-[#121317]">32 palabras (addr 6..2)</option>
-                      <option value={64} className="bg-[#121317]">64 palabras (addr 7..2)</option>
-                      <option value={128} className="bg-[#121317]">128 palabras (addr 8..2)</option>
-                      <option value={256} className="bg-[#121317]">256 palabras (addr 9..2)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Right: Test code selector */}
-                <div className="flex items-center gap-2 bg-[#1c1e21] border border-[#272a2e] rounded-[4px] px-3 py-1.5 text-[13px] sm:text-[14px] w-full lg:w-auto min-w-0">
-                  <BookOpen className="w-3.5 h-3.5 text-[#878c99] shrink-0" />
-                  <span className="text-[#878c99] text-[12px] font-mono shrink-0">Ejemplo:</span>
-                  <select
-                    value={selectedExampleId}
-                    onChange={(e) => handleSelectExample(e.target.value)}
-                    className="bg-transparent text-[#e5e7eb] font-medium focus:outline-none cursor-pointer text-[13px] sm:text-[14px] flex-1 min-w-0 truncate"
-                  >
-                    {EXAMPLES.map((ex) => (
-                      <option key={ex.id} value={ex.id} className="bg-[#121317] text-[#e5e7eb]">
-                        {ex.titulo}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </main>
 
-      <HelpWidget archMeta={archMeta} onOpenDocs={() => setCurrentPage('docs')} />
+      <HelpWidget
+        archMeta={archMeta}
+        onOpenDocs={() => setCurrentPage('docs')}
+        onOpenTutorial={() => setIsTutorialOpen(true)}
+      />
+
+      <WelcomeTutorialModal
+        isOpen={isTutorialOpen}
+        archMeta={archMeta}
+        onClose={() => setIsTutorialOpen(false)}
+        onGoToPage={(page) => {
+          setCurrentPage(page);
+          setIsTutorialOpen(false);
+        }}
+      />
     </div>
   );
 };

@@ -17,6 +17,7 @@ import type { ArchMetadata } from '../compiler/types';
 interface HelpWidgetProps {
   archMeta: ArchMetadata;
   onOpenDocs: () => void;
+  onOpenTutorial: () => void;
 }
 
 type HelpTab = 'uso' | 'opciones';
@@ -30,7 +31,7 @@ const USAGE_STEPS = [
   {
     num: '02',
     title: 'Elige arquitectura y tamaño de ROM',
-    desc: 'En la barra inferior alterna entre RISC-V (verde), MIPS32 (azul, con selector ADD/SUB/ADDI vs ADDU/SUBU/ADDIU) y ARM32 (morado). Ajusta la ROM VHDL entre 32 y 256 palabras.',
+    desc: 'En la barra superior del compilador alterna entre RISC-V (verde), MIPS32 (azul, con selector ADD/SUB/ADDI vs ADDU/SUBU/ADDIU) y ARM32 (morado). Ajusta la ROM VHDL entre 32 y 256 palabras.',
   },
   {
     num: '03',
@@ -78,14 +79,14 @@ const APP_OPTIONS = [
   {
     icon: SlidersHorizontal,
     color: 'text-[var(--accent)]',
-    title: 'Configuración Inferior',
-    desc: 'Selector de arquitectura (cambia el tema visual), modo aritmético de MIPS (ADD vs ADDU), profundidad de ROM VHDL y códigos de prueba precargados.',
+    title: 'Barra de Configuración',
+    desc: 'Selector de arquitectura (cambia el tema visual), modo aritmético de MIPS (ADD vs ADDU), profundidad de ROM VHDL y códigos de prueba precargados sobre el editor.',
   },
   {
     icon: Cpu,
     color: 'text-[var(--accent)]',
-    title: 'Simulador Integrado',
-    desc: 'Permite editar entradas en RAM, ejecutar hasta 100,000 ciclos, ver resultados finales, inspeccionar todos los registros y ver banderas CPSR (N, Z, C, V) en ARM32.',
+    title: 'Simulador Integrado y Datapath',
+    desc: 'Edita entradas en RAM, ejecuta hasta 100,000 ciclos, revisa registros y banderas CPSR en ARM32, y explora los diagramas interactivos ciclo a ciclo de RISC-V, MIPS32 y ARM32.',
   },
   {
     icon: BookOpen,
@@ -95,7 +96,11 @@ const APP_OPTIONS = [
   },
 ];
 
-export const HelpWidget: React.FC<HelpWidgetProps> = ({ archMeta, onOpenDocs }) => {
+export const HelpWidget: React.FC<HelpWidgetProps> = ({
+  archMeta,
+  onOpenDocs,
+  onOpenTutorial,
+}) => {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<HelpTab>('uso');
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -228,8 +233,16 @@ export const HelpWidget: React.FC<HelpWidgetProps> = ({ archMeta, onOpenDocs }) 
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-[#121317] border-t border-[#272a2e] text-[11px] font-mono">
-              <span className="text-[#878c99]">Esc para cerrar</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#121317] border-t border-[#272a2e] text-[11px] font-mono">
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  onOpenTutorial();
+                }}
+                className="inline-flex items-center gap-1 text-[#d7d9dd] hover:text-[var(--accent)] hover:underline font-medium"
+              >
+                <span>Tutorial completo</span>
+              </button>
               <button
                 onClick={() => {
                   setOpen(false);
