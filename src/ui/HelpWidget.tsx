@@ -135,7 +135,7 @@ export const HelpWidget: React.FC<HelpWidgetProps> = ({
           <motion.div
             id="vga-help-popover"
             role="dialog"
-            aria-label="Ayuda del compilador VGA"
+            aria-label="Ayuda del compilador Articompiler"
             initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
@@ -147,7 +147,7 @@ export const HelpWidget: React.FC<HelpWidgetProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)] shrink-0" />
                 <span className="font-mono text-[13px] font-semibold text-[#e5e7eb] truncate">
-                  Guía de Uso — VGA
+                  Guía de Uso — Articompiler
                 </span>
                 <span className="px-2 py-0.2 rounded-full bg-[#1c1e21] border border-[#272a2e] text-[11px] font-mono text-[var(--accent)] shrink-0">
                   {archMeta.shortName}

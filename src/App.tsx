@@ -103,8 +103,8 @@ export const App: React.FC = () => {
               <span className="flex items-center justify-center w-6 h-6 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] transition-colors">
                 <Play className="w-3.5 h-3.5 fill-[var(--accent)] text-[var(--accent)]" />
               </span>
-              <span className="font-display font-semibold text-[18px] sm:text-[20px] text-[#e5e7eb] tracking-wider">
-                VG<span className="text-[var(--accent)] transition-colors">A</span>
+              <span className="font-display font-semibold text-[18px] sm:text-[20px] text-[#e5e7eb] tracking-wide">
+                Arti<span className="text-[var(--accent)] transition-colors">compiler</span>
               </span>
             </button>
           </div>

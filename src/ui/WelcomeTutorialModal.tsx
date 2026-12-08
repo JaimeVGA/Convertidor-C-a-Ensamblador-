@@ -43,7 +43,7 @@ const TUTORIAL_SECTIONS: TutorialSectionMeta[] = [
     id: 'inicio',
     num: '01',
     shortTitle: 'Inicio y Flujo',
-    title: 'Bienvenido al Compilador VGA',
+    title: 'Bienvenido a Articompiler',
     subtitle: 'De código C de 32 bits a ensamblador, memoria ROM VHDL y simulación visual ciclo a ciclo.',
     icon: Sparkles,
   },
@@ -183,7 +183,7 @@ export const WelcomeTutorialModal: React.FC<WelcomeTutorialModalProps> = ({
                   id="vga-tutorial-title"
                   className="font-display font-semibold text-[15px] sm:text-[17px] text-[#e5e7eb] truncate"
                 >
-                  Tutorial Completo — Compilador VGA
+                  Tutorial Completo — Articompiler
                 </h2>
                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#1c1e21] border border-[#272a2e] text-[11px] font-mono text-[var(--accent)] shrink-0">
                   {archMeta.shortName}
@@ -269,7 +269,7 @@ export const WelcomeTutorialModal: React.FC<WelcomeTutorialModalProps> = ({
                   <div className="space-y-3.5">
                     <div className="p-3.5 rounded-[4px] bg-[#121317] border border-[#272a2e] space-y-2">
                       <p className="text-[13px] text-[#d7d9dd] leading-relaxed">
-                        <strong className="text-[#e5e7eb]">VGA</strong> es un compilador y simulador
+                        <strong className="text-[#e5e7eb]">Articompiler</strong> es un compilador y simulador
                         didáctico orientado a arquitectura de computadoras de 32 bits. Toma un
                         programa escrito en <strong className="text-[var(--accent)]">C</strong> y
                         genera en tiempo real código ensamblador, palabras máquina hexadecimales
@@ -682,7 +682,7 @@ export const WelcomeTutorialModal: React.FC<WelcomeTutorialModalProps> = ({
                     onClick={onClose}
                     className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent)] text-[#121317] font-mono text-[12px] font-semibold hover:opacity-90 transition-opacity"
                   >
-                    <span>Empezar a usar VGA</span>
+                    <span>Empezar a usar Articompiler</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   </button>
                 ) : (
