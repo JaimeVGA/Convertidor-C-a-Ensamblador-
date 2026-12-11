@@ -529,6 +529,40 @@ export const App: React.FC = () => {
         )}
       </main>
 
+      {/* Academic Credits Footer */}
+      <footer className="relative z-10 mt-6 border-t border-[#272a2e] bg-[#121317]/90 backdrop-blur-sm">
+        <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-5 pb-16 sm:py-5 sm:pr-20 flex flex-col gap-1.5 text-center sm:text-left font-sans">
+          <p className="text-[12px] sm:text-[13px] text-[#878c99] leading-relaxed">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] mr-1.5">
+              Elaborado por:
+            </span>
+            <strong className="text-[#e5e7eb] font-medium">Jaime Fabian Cortes Vega</strong>,{' '}
+            <strong className="text-[#e5e7eb] font-medium">Levi Josue Carrasco Pacheco</strong>,{' '}
+            <strong className="text-[#e5e7eb] font-medium">Cristian Emir Lujan de la Rosa</strong> y{' '}
+            <strong className="text-[#e5e7eb] font-medium">Joel Osmar Nicolas Vasquez</strong>
+          </p>
+          <p className="text-[12px] text-[#878c99] font-mono">
+            5° Semestre de Ingeniería en Computación ·{' '}
+            <span className="text-[#d7d9dd]">Universidad Tecnológica de la Mixteca</span>
+          </p>
+          <p className="text-[11px] sm:text-[12px] text-[#878c99] font-mono flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5">
+            <span>
+              Materia:{' '}
+              <strong className="text-[var(--accent)] font-semibold">
+                ARQUITECTURA Y ORGANIZACIÓN DE COMPUTADORAS
+              </strong>
+            </span>
+            <span className="hidden sm:inline text-[#3b3e45]">|</span>
+            <span>
+              Profesor:{' '}
+              <strong className="text-[#e5e7eb] font-semibold">
+                DR. JOSE ANTONIO JUAREZ ABAD
+              </strong>
+            </span>
+          </p>
+        </div>
+      </footer>
+
       <HelpWidget
         archMeta={archMeta}
         onOpenDocs={() => setCurrentPage('docs')}
