@@ -1,5 +1,5 @@
 import { VariableSymbol } from '../semantic';
-import type { AssembledLine, InstrCategory } from '../types';
+import type { AssembledLine, ExtraSimInit, InstrCategory } from '../types';
 import { decodeMipsFields, toHex32 } from './encoder';
 import { formatMipsReg } from './isa';
 
@@ -102,7 +102,8 @@ export function generateMipsTrace(
   listado: AssembledLine[],
   variables: VariableSymbol[],
   initialInputs: Record<string, number>,
-  maxTraceSteps = 2000
+  maxTraceSteps = 5000,
+  extraInit?: ExtraSimInit
 ): MipsTraceResult {
   const registers = new Int32Array(32);
   const ram = new Map<number, number>();
@@ -112,10 +113,29 @@ export function generateMipsTrace(
     ram.set(v.ramAddr, initVal | 0);
   }
 
+  if (extraInit?.ram) {
+    for (const [addrStr, val] of Object.entries(extraInit.ram)) {
+      const addr = Number(addrStr);
+      if (Number.isFinite(addr)) {
+        ram.set(addr | 0, val | 0);
+      }
+    }
+  }
+
+  if (extraInit?.regs) {
+    for (const [regStr, val] of Object.entries(extraInit.regs)) {
+      const r = Number(regStr);
+      if (Number.isInteger(r) && r > 0 && r < registers.length) {
+        registers[r] = val | 0;
+      }
+    }
+  }
+
   const lineMap = new Map<number, AssembledLine>();
   for (const line of listado) {
     lineMap.set(line.pc, line);
   }
+  const endPc = listado.length > 0 ? listado[listado.length - 1].pc + 4 : 0;
 
   const steps: MipsTraceStep[] = [];
   let pc = 0;
@@ -126,6 +146,10 @@ export function generateMipsTrace(
   for (let cycle = 0; cycle < maxTraceSteps; cycle++) {
     const line = lineMap.get(pc);
     if (!line) {
+      if (listado.length > 0 && pc === endPc) {
+        halted = true;
+        break;
+      }
       error = `El PC (0x${pc.toString(16)}) salió del rango del programa cargado.`;
       break;
     }

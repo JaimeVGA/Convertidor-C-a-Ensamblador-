@@ -1,5 +1,5 @@
 import { VariableSymbol } from '../semantic';
-import type { AssembledLine, SimulationStepResult } from '../types';
+import type { AssembledLine, ExtraSimInit, SimulationStepResult } from '../types';
 import { decodeMipsFields } from './encoder';
 import { MIPS_REG_NAMES } from './isa';
 
@@ -9,7 +9,8 @@ export function runMipsSimulation(
   listado: AssembledLine[],
   variables: VariableSymbol[],
   initialInputs: Record<string, number>,
-  maxSteps = MAX_MIPS_SIMULATION_STEPS
+  maxSteps = MAX_MIPS_SIMULATION_STEPS,
+  extraInit?: ExtraSimInit
 ): SimulationStepResult {
   const registers = new Int32Array(32);
   const ram = new Map<number, number>();
@@ -19,10 +20,29 @@ export function runMipsSimulation(
     ram.set(v.ramAddr, initVal | 0);
   }
 
+  if (extraInit?.ram) {
+    for (const [addrStr, val] of Object.entries(extraInit.ram)) {
+      const addr = Number(addrStr);
+      if (Number.isFinite(addr)) {
+        ram.set(addr | 0, val | 0);
+      }
+    }
+  }
+
+  if (extraInit?.regs) {
+    for (const [regStr, val] of Object.entries(extraInit.regs)) {
+      const r = Number(regStr);
+      if (Number.isInteger(r) && r > 0 && r < registers.length) {
+        registers[r] = val | 0;
+      }
+    }
+  }
+
   const wordMap = new Map<number, number>();
   for (const line of listado) {
     wordMap.set(line.pc, line.word);
   }
+  const endPc = listado.length > 0 ? listado[listado.length - 1].pc + 4 : 0;
 
   let pc = 0;
   let stepsExecuted = 0;
@@ -33,6 +53,10 @@ export function runMipsSimulation(
   while (stepsExecuted < maxSteps) {
     const word = wordMap.get(pc);
     if (word === undefined) {
+      if (listado.length > 0 && pc === endPc) {
+        halted = true;
+        break;
+      }
       error = `El PC (0x${pc.toString(16)}) salió del rango del programa cargado.`;
       break;
     }

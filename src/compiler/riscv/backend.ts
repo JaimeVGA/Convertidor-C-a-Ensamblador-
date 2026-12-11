@@ -48,12 +48,13 @@ export const riscvBackend: TargetBackend = {
       errores: asmRes.errores,
     };
   },
-  simulate: (listado, variables, initialInputs, maxSteps) => {
+  simulate: (listado, variables, initialInputs, maxSteps, extraInit) => {
     return runSimulation(
       listado as unknown as Parameters<typeof runSimulation>[0],
       variables,
       initialInputs,
-      maxSteps
+      maxSteps,
+      extraInit
     );
   },
 };

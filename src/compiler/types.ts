@@ -115,6 +115,11 @@ export interface SimulationStepResult {
   error?: string;
 }
 
+export interface ExtraSimInit {
+  ram?: Record<number, number>;
+  regs?: Record<number, number>;
+}
+
 export interface BackendCompileOptions {
   romDepth: RomDepth;
   mipsArithmeticMode?: MipsArithmeticMode;
@@ -135,6 +140,7 @@ export interface TargetBackend {
     listado: AssembledLine[],
     variables: VariableSymbol[],
     initialInputs: Record<string, number>,
-    maxSteps?: number
+    maxSteps?: number,
+    extraInit?: ExtraSimInit
   ) => SimulationStepResult;
 }

@@ -1,5 +1,5 @@
 import { VariableSymbol } from '../semantic';
-import type { AssembledLine, CpsrFlags, InstrCategory } from '../types';
+import type { AssembledLine, CpsrFlags, ExtraSimInit, InstrCategory } from '../types';
 import { decodeArmFields, toHex32 } from './encoder';
 import { ARM_COND, ARM_COND_NAME, formatArmReg } from './isa';
 
@@ -133,7 +133,8 @@ export function generateArmTrace(
   listado: AssembledLine[],
   variables: VariableSymbol[],
   initialInputs: Record<string, number>,
-  maxTraceSteps = 2000
+  maxTraceSteps = 5000,
+  extraInit?: ExtraSimInit
 ): ArmTraceResult {
   const registers = new Int32Array(16);
   const ram = new Map<number, number>();
@@ -144,10 +145,29 @@ export function generateArmTrace(
     ram.set(v.ramAddr, initVal | 0);
   }
 
+  if (extraInit?.ram) {
+    for (const [addrStr, val] of Object.entries(extraInit.ram)) {
+      const addr = Number(addrStr);
+      if (Number.isFinite(addr)) {
+        ram.set(addr | 0, val | 0);
+      }
+    }
+  }
+
+  if (extraInit?.regs) {
+    for (const [regStr, val] of Object.entries(extraInit.regs)) {
+      const r = Number(regStr);
+      if (Number.isInteger(r) && r >= 0 && r < 15) {
+        registers[r] = val | 0;
+      }
+    }
+  }
+
   const lineMap = new Map<number, AssembledLine>();
   for (const line of listado) {
     lineMap.set(line.pc, line);
   }
+  const endPc = listado.length > 0 ? listado[listado.length - 1].pc + 4 : 0;
 
   const steps: ArmTraceStep[] = [];
   let pc = 0;
@@ -158,6 +178,10 @@ export function generateArmTrace(
   for (let cycle = 0; cycle < maxTraceSteps; cycle++) {
     const line = lineMap.get(pc);
     if (!line) {
+      if (listado.length > 0 && pc === endPc) {
+        halted = true;
+        break;
+      }
       error = `El PC (0x${pc.toString(16)}) salió del rango del programa cargado.`;
       break;
     }

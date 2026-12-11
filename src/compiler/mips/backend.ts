@@ -56,7 +56,7 @@ export const mipsBackend: TargetBackend = {
       errores: asmRes.errores,
     };
   },
-  simulate: (listado, variables, initialInputs, maxSteps) => {
-    return runMipsSimulation(listado, variables, initialInputs, maxSteps);
+  simulate: (listado, variables, initialInputs, maxSteps, extraInit) => {
+    return runMipsSimulation(listado, variables, initialInputs, maxSteps, extraInit);
   },
 };

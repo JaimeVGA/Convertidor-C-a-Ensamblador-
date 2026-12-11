@@ -52,7 +52,7 @@ export const armBackend: TargetBackend = {
       errores: asmRes.errores,
     };
   },
-  simulate: (listado, variables, initialInputs, maxSteps) => {
-    return runArmSimulation(listado, variables, initialInputs, maxSteps);
+  simulate: (listado, variables, initialInputs, maxSteps, extraInit) => {
+    return runArmSimulation(listado, variables, initialInputs, maxSteps, extraInit);
   },
 };

@@ -18,12 +18,15 @@ import {
   generateArmTrace,
 } from '../compiler/arm/trace';
 import { VariableSymbol } from '../compiler/semantic';
-import type { AssembledLine } from '../compiler/types';
+import type { AssembledLine, ExtraSimInit } from '../compiler/types';
 
 interface ArmDatapathDiagramProps {
   listado: AssembledLine[];
   variables: VariableSymbol[];
   numericInputs: Record<string, number>;
+  extraInit?: ExtraSimInit;
+  externalStepIdx?: number;
+  onStepIdxChange?: (idx: number) => void;
 }
 
 const SPEEDS = [
@@ -254,10 +257,13 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
   listado,
   variables,
   numericInputs,
+  extraInit,
+  externalStepIdx,
+  onStepIdxChange,
 }) => {
   const trace = useMemo(
-    () => generateArmTrace(listado, variables, numericInputs),
-    [listado, variables, numericInputs]
+    () => generateArmTrace(listado, variables, numericInputs, 5000, extraInit),
+    [listado, variables, numericInputs, extraInit]
   );
 
   const [stepIdx, setStepIdx] = useState(0);
@@ -265,10 +271,23 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
   const [speedMs, setSpeedMs] = useState(800);
   const [selectedBlock, setSelectedBlock] = useState<ArmBlockId>('ALU');
 
+  const setSyncedStep = (next: number) => {
+    const clamped = Math.max(0, Math.min(next, Math.max(0, trace.steps.length - 1)));
+    setStepIdx(clamped);
+    onStepIdxChange?.(clamped);
+  };
+
   useEffect(() => {
     setStepIdx(0);
     setIsPlaying(false);
   }, [trace]);
+
+  useEffect(() => {
+    if (externalStepIdx !== undefined) {
+      setIsPlaying(false);
+      setStepIdx(Math.max(0, Math.min(externalStepIdx, Math.max(0, trace.steps.length - 1))));
+    }
+  }, [externalStepIdx, trace.steps.length]);
 
   useEffect(() => {
     if (!isPlaying || trace.steps.length === 0) return;
@@ -277,10 +296,12 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
       return;
     }
     const timer = window.setTimeout(() => {
-      setStepIdx((prev) => Math.min(prev + 1, trace.steps.length - 1));
+      const next = Math.min(stepIdx + 1, trace.steps.length - 1);
+      setStepIdx(next);
+      onStepIdxChange?.(next);
     }, speedMs);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, stepIdx, speedMs, trace.steps.length]);
+  }, [isPlaying, stepIdx, speedMs, trace.steps.length, onStepIdxChange]);
 
   if (trace.steps.length === 0) return null;
 
@@ -337,7 +358,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
           <div className="flex flex-wrap items-center gap-2 font-mono text-[12px]">
             <span className="px-2.5 py-1 rounded-[4px] bg-[#1c1e21] border border-[#272a2e] text-[#e5e7eb]">
               Ciclo <strong className="text-[var(--accent)]">{safeIdx + 1}</strong> / {trace.steps.length}
-              {trace.truncated ? ' (límite 2000)' : ''}
+              {trace.truncated ? ' (límite 5000)' : ''}
             </span>
             <span className="px-2.5 py-1 rounded-[4px] bg-[#1c1e21] border border-[var(--accent-border)] text-[var(--accent)] font-semibold">
               {step.pcHex}: {step.asmText}
@@ -361,7 +382,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
             <button
               onClick={() => {
                 setIsPlaying(false);
-                setStepIdx(0);
+                setSyncedStep(0);
               }}
               disabled={safeIdx === 0}
               title="Ir al inicio"
@@ -372,7 +393,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
             <button
               onClick={() => {
                 setIsPlaying(false);
-                setStepIdx((p) => Math.max(0, p - 1));
+                setSyncedStep(safeIdx - 1);
               }}
               disabled={safeIdx === 0}
               title="Ciclo anterior"
@@ -384,7 +405,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
             <button
               onClick={() => {
                 if (safeIdx >= trace.steps.length - 1) {
-                  setStepIdx(0);
+                  setSyncedStep(0);
                   setIsPlaying(true);
                 } else {
                   setIsPlaying((p) => !p);
@@ -408,7 +429,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
             <button
               onClick={() => {
                 setIsPlaying(false);
-                setStepIdx((p) => Math.min(trace.steps.length - 1, p + 1));
+                setSyncedStep(safeIdx + 1);
               }}
               disabled={safeIdx >= trace.steps.length - 1}
               title="Siguiente ciclo"
@@ -419,7 +440,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
             <button
               onClick={() => {
                 setIsPlaying(false);
-                setStepIdx(trace.steps.length - 1);
+                setSyncedStep(trace.steps.length - 1);
               }}
               disabled={safeIdx >= trace.steps.length - 1}
               title="Ir al final"
@@ -454,7 +475,7 @@ export const ArmDatapathDiagram: React.FC<ArmDatapathDiagramProps> = ({
               value={safeIdx}
               onChange={(e) => {
                 setIsPlaying(false);
-                setStepIdx(Number(e.target.value));
+                setSyncedStep(Number(e.target.value));
               }}
               className="w-full accent-[#c084fc] cursor-pointer"
             />

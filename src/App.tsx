@@ -247,30 +247,21 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {!outcome.ok ? (
-              <div className="p-8 rounded-[4px] bg-[#121317] border border-[#f43f5e]/40 text-center space-y-3 font-mono">
-                <p className="text-[#f43f5e] text-[15px] font-semibold">
-                  El código en C actual tiene errores de compilación en {archMeta.shortName}.
-                </p>
-                <p className="text-[#878c99] text-[13px]">
-                  {outcome.errores[0]?.mensaje ?? 'Regresa a la pestaña del Compilador para resolver los diagnósticos antes de simular.'}
-                </p>
-                <button
-                  onClick={() => setCurrentPage('compiler')}
-                  className="px-4 py-2 rounded-[4px] bg-[var(--accent)] text-[#121317] font-medium text-[14px]"
-                >
-                  Ir al Editor
-                </button>
-              </div>
-            ) : (
-              <SimulatorPanel
-                arch={arch}
-                archMeta={archMeta}
-                listado={outcome.listado}
-                variables={outcome.variables}
-                defaultInputs={activeExample.entradasPorDefecto}
-              />
-            )}
+            <SimulatorPanel
+              arch={arch}
+              archMeta={archMeta}
+              listado={outcome.ok ? outcome.listado : []}
+              variables={outcome.ok ? outcome.variables : []}
+              defaultInputs={activeExample.entradasPorDefecto}
+              cCode={code}
+              cCompileError={
+                !outcome.ok
+                  ? outcome.errores[0]?.mensaje ??
+                    'Regresa a la pestaña del Compilador para resolver los diagnósticos antes de simular.'
+                  : undefined
+              }
+              onGoToCompiler={() => setCurrentPage('compiler')}
+            />
           </div>
         )}
 

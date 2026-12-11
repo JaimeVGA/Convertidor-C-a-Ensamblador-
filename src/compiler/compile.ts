@@ -10,6 +10,7 @@ import { analyzeSemantics, VariableSymbol } from './semantic';
 import type {
   ArchMetadata,
   AssembledLine,
+  ExtraSimInit,
   IsaCatalogEntry,
   MipsArithmeticMode,
   SimulationStepResult,
@@ -57,9 +58,10 @@ export function simulateProgram(
   listado: AssembledLine[],
   variables: VariableSymbol[],
   initialInputs: Record<string, number>,
-  maxSteps?: number
+  maxSteps?: number,
+  extraInit?: ExtraSimInit
 ): SimulationStepResult {
-  return getBackend(arch).simulate(listado, variables, initialInputs, maxSteps);
+  return getBackend(arch).simulate(listado, variables, initialInputs, maxSteps, extraInit);
 }
 
 export function compile(
